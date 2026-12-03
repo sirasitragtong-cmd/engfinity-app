@@ -6,7 +6,7 @@
     <title>EngFINITY — English Without Limits.</title>
     <meta name="description" content="EngFINITY — ฝึกภาษาอังกฤษด้วยตัวเอง สอบวัดระดับ CEFR แบบปรับความยาก เรียนทีละ unit แล้วไต่เลเวล A1–C2 ไปกับแพนกวินประจำเลเวล">
     <meta name="theme-color" content="#2878FF">
-    <link rel="canonical" href="https://engfinity.up.railway.app/">
+    <link rel="canonical" href="https://engfinity.onrender.com/">
     <link rel="icon" href="favicon.ico" sizes="48x48">
     <link rel="icon" href="favicon-96.png" type="image/png" sizes="96x96">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -21,10 +21,23 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
 
-    <!-- The app itself runs on Railway; this page is the shareable entry point. -->
-    <noscript><meta http-equiv="refresh" content="0; url=https://engfinity.up.railway.app/"></noscript>
+    <!-- The app runs on Render's free plan, which sleeps after 15 idle minutes. This page wakes
+         it first, so visitors wait here instead of on a blank page, then goes there. -->
+    <noscript><meta http-equiv="refresh" content="0; url=https://engfinity.onrender.com/"></noscript>
     <script>
-        location.replace('https://engfinity.up.railway.app/' + location.search + location.hash);
+        (function () {
+            var app = 'https://engfinity.onrender.com';
+            var go = function () { location.replace(app + '/' + location.search + location.hash); };
+            if (!window.fetch || !window.Promise) { go(); return; }
+            setTimeout(function () {
+                var note = document.getElementById('wake');
+                if (note) { note.hidden = false; }
+            }, 2500);
+            Promise.race([
+                fetch(app + '/up', { mode: 'no-cors', cache: 'no-store' }),
+                new Promise(function (resolve) { setTimeout(resolve, 90000); })
+            ]).then(go, go);
+        })();
     </script>
 
     <style>
@@ -58,7 +71,8 @@
         <img src="logo-main-sm.webp" alt="EngFINITY — English Without Limits." width="1243" height="836">
         <p class="dots" aria-hidden="true"><span></span><span></span><span></span></p>
         <p>กำลังพาไปที่ EngFINITY…</p>
-        <a class="btn" href="https://engfinity.up.railway.app/">เข้าสู่ EngFINITY</a>
+        <p id="wake" hidden>เซิร์ฟเวอร์กำลังตื่น ครั้งแรกอาจใช้เวลาราว 1 นาที</p>
+        <a class="btn" href="https://engfinity.onrender.com/">เข้าสู่ EngFINITY</a>
     </main>
 </body>
 </html>

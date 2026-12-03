@@ -1,0 +1,37 @@
+# Render's free plan puts the app to sleep after 15 minutes without visitors; waking it
+# takes about a minute. Calling it every 10 minutes keeps it awake for real visitors.
+name: Keep EngFINITY awake
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+    # GitHub pauses scheduled workflows in repositories with no activity for 60 days.
+    - cron: '23 4 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Wake the app
+        run: >
+          curl --silent --show-error --location --max-time 150 --retry 2 --retry-delay 10
+          --output /dev/null --write-out 'HTTP %{http_code} in %{time_total}s\n'
+          https://engfinity.onrender.com/up
+
+  stay-scheduled:
+    if: github.event.schedule == '23 4 1 * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Monthly empty commit so the schedule above keeps running
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --allow-empty -m 'Keep the wake-up schedule active'
+          git push
